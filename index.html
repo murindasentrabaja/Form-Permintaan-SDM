@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Rekrutmen & Permintaan Tenaga Kerja</title>
+    <!-- Library Barcode & QR Code -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        /* Variabel Tema Liquid Glass - Lebih Soft & Elegan */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 15px 45px 0 rgba(31, 38, 135, 0.1);
+            --glass-highlight: inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -2px 5px rgba(0, 0, 0, 0.02);
+            --text-main: #2c3e50;
+            --text-muted: #596275;
+            --primary: #3498db;
+            --btn-primary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --btn-secondary: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        /* Warna background dikurangi ketajamannya menjadi pastel yang soft */
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f0fe, #dcecfb, #e2d1f9, #d1f2e6, #fce5cd);
+            background-size: 400% 400%;
+            animation: gradientBG 25s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Desain Liquid Glass */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow), var(--glass-highlight);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            overflow: hidden;
+            display: none; 
+        }
+
+        #login-panel {
+            display: block;
+            max-width: 420px;
+            margin: 80px auto;
+            text-align: center;
+        }
+
+        h2, h3, h4 {
+            color: #1a252f;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        #login-panel h2 { margin-bottom: 30px; color: #2c3e50; }
+
+        /* Header Form */
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .form-header img.logo { max-height: 65px; object-fit: contain; }
+        .header-title { text-align: center; flex-grow: 1; }
+        .header-title h2 { font-size: 22px; margin: 0 0 5px 0; letter-spacing: 0.5px; }
+        .header-title h4 { font-size: 14px; color: var(--text-muted); margin: 0; font-weight: 600; }
+        
+        .doc-info { text-align: right; color: var(--text-main); font-size: 13px; }
+        .doc-info strong { display: inline-block; width: 70px; }
+
+        .section-title {
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--text-main);
+            padding: 10px 18px;
+            border-radius: 8px;
+            margin: 30px 0 20px 0;
+            font-weight: 700;
+            font-size: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            backdrop-filter: blur(5px);
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        .input-group { display: flex; flex-direction: column; margin-bottom: 18px; }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-size: 0.9em;
+        }
+
+        input[type="text"], input[type="date"], input[type="number"], input[type="password"], select, textarea {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.01);
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15), inset 0 2px 5px rgba(0,0,0,0.01);
+            transform: translateY(-1px);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            flex-wrap: wrap;
+        }
+
+        .radio-group label { 
+            margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--btn-primary); color: white; box-shadow: 0 6px 20px rgba(79, 172, 254, 0.3); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4); }
+        .btn-secondary { background: var(--btn-secondary); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .btn-secondary:hover { transform: translateY(-3px); background: #ffffff; box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
+        
+        #login-panel button { width: 100%; background: var(--btn-primary); color: white; margin-top: 15px; }
+
+        .reprint-panel {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-top: 30px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Area Tanda Tangan */
+        .signature-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .signature-box {
+            background: repeating-linear-gradient(
+                45deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4) 10px, rgba(255, 255, 255, 0.2) 10px, rgba(255, 255, 255, 0.2) 20px
+            );
+            border: 1px dashed rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .signature-box h4 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            padding-bottom: 10px;
+            width: 100%;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        .qr-placeholder {
+            width: 110px;
+            height: 110px;
+            margin: 5px auto;
+            background: transparent;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .signature-box .role-title {
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 10px;
+            border-radius: 5px;
+        }
+
+        .footer-credit {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 40px; font-size: 11px; color: var(--text-muted);
+            border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px; font-weight: 600;
+        }
+        .print-status { font-style: italic; color: var(--text-main); }
+
+        svg#barcode {
+            background: #ffffff; border-radius: 8px; padding: 8px;
+            max-width: 180px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        #loadingOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8); z-index: 9999; backdrop-filter: blur(10px);
+            justify-content: center; align-items: center; color: var(--text-main);
+            font-size: 22px; font-weight: bold; flex-direction: column; gap: 15px;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0.5);
+            border-top: 5px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .signature-container { grid-template-columns: 1fr; }
+            .form-header { flex-direction: column; text-align: center; }
+            .doc-info { text-align: center; }
+            .action-buttons { grid-template-columns: 1fr; }
+            body { padding: 10px; }
+            .glass-panel { padding: 25px 15px; border-radius: 15px; }
+        }
+
+        /* Konfigurasi Print A4 Langsung Otomatis Sesuaikan Ukuran */
+        @media print {
+            @page { size: A4 portrait; margin: 12mm 15mm; }
+            body { 
+                background: white; padding: 0; margin: 0; color: black; font-size: 11pt; 
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .glass-panel { 
+                background: none; border: none; box-shadow: none; 
+                width: 100%; max-width: 100%; padding: 0; backdrop-filter: none; 
+            }
+            form { width: 100%; }
+            .no-print, .action-buttons, .reprint-panel { display: none !important; }
+            
+            input[type="text"], input[type="date"], input[type="number"], select, textarea { 
+                border: 1px solid #aaa; background: transparent; box-shadow: none; padding: 6px 8px; color: black; font-size: 10pt;
+            }
+            
+            .section-title { 
+                background: #f0f0f0 !important; color: black !important; 
+                border: 1px solid #aaa; box-shadow: none; padding: 6px 12px;
+                margin: 10px 0; page-break-after: avoid; font-size: 11pt;
+            }
+            .radio-group, .signature-box { border: 1px solid #aaa; background: transparent; box-shadow: none; }
+            .input-group { margin-bottom: 10px; page-break-inside: avoid; }
+            .grid-2, .grid-3, .signature-container { page-break-inside: avoid; }
+            .signature-container { margin-top: 15px; gap: 15px; }
+            .signature-box { padding: 10px; }
+            .qr-placeholder { background: transparent; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <div>Memproses Data...</div>
+    </div>
+
+    <div id="login-panel" class="glass-panel">
+        <h2>Otorisasi Sistem</h2>
+        <div class="input-group">
+            <label style="text-align: left;">Departemen (Username)</label>
+            <select id="login-dept">
+                <option value="Engineering">Engineering</option>
+                <option value="Production">Production</option>
+                <option value="Quality Control">Quality Control</option>
+                <option value="Maintenance & Equipment">Maintenance & Equipment</option>
+                <option value="Human Resource">Human Resource</option>
+                <option value="General Affairs">General Affairs</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label style="text-align: left;">Kata Sandi</label>
+            <input type="password" id="login-pass" placeholder="Masukkan PIN Akses" onkeypress="if(event.key === 'Enter') authenticate()">
+        </div>
+        <button onclick="authenticate()">Masuk Formulir</button>
+    </div>
+
+    <div id="app-container" class="glass-panel">
+        <div class="form-header">
+            <div>
+                <img src="MSB Logo.png" alt="Logo PT Murinda Sentra Baja" class="logo" onerror="this.style.display='none'"/>
+            </div>
+            <div class="header-title">
+                <h2>FORMULIR REKRUTMEN & PERMINTAAN TENAGA KERJA</h2>
+                <h4>Ditujukan kepada: Departemen HR</h4>
+            </div>
+            <div class="doc-info">
+                <div><strong>No. Form</strong>: F-HR-001</div>
+                <div><strong>Revisi</strong>: Rev.00</div>
+                <div style="margin-top: 10px;">
+                    <svg id="barcode"></svg>
+                </div>
+            </div>
+        </div>
+
+        <form id="rekrutmenForm">
+            
+            <div class="section-title">Informasi Jabatan</div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Tanggal Pengajuan</label>
+                    <input type="date" id="tanggalPengajuan" required>
+                </div>
+                <div class="input-group">
+                    <label>Target Bergabung</label>
+                    <input type="date" id="targetBergabung" required>
+                </div>
+                <div class="input-group">
+                    <label>Posisi yang Dibutuhkan</label>
+                    <input type="text" id="posisiDibutuhkan" required>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Jumlah</label>
+                        <input type="number" id="jumlah" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Golongan</label>
+                        <input type="text" id="golongan">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-top: 5px;">
+                <label>Fasilitas (Inventaris)</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="fasilitas" value="Mobil"> Mobil (cc <input type="number" id="mobilCc" style="width: 70px; padding: 4px; font-size:13px; text-align:center;">)</label>
+                    <label><input type="radio" name="fasilitas" value="Motor"> Motor (cc <input type="number" id="motorCc" style="width: 70px; padding: 4px; font-size:13px; text-align:center;">)</label>
+                    <label><input type="radio" name="fasilitas" value="Tidak Ada" checked> Tidak Ada</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Status Kepegawaian</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="statusKerja" value="Magang"> Magang</label>
+                    <label><input type="radio" name="statusKerja" value="Tetap"> Tetap</label>
+                    <label><input type="radio" name="statusKerja" value="Posisi Baru"> Posisi Baru</label>
+                    <label><input type="radio" name="statusKerja" value="Training"> Training</label>
+                    <label><input type="radio" name="statusKerja" value="Kontrak"> Kontrak</label>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Nama Karyawan yang Digantikan (Jika ada)</label>
+                    <input type="text" id="namaDiganti">
+                </div>
+                <div class="input-group">
+                    <label>Penempatan</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="penempatan" value="Kantor Pusat"> Kantor Pusat</label>
+                        <label><input type="radio" name="penempatan" value="Plant Subang"> Plant Subang</label>
+                        <label><input type="radio" name="penempatan" value="Lainnya"> Lainnya</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Deskripsi & Kualifikasi</div>
+            <div class="input-group">
+                <label>Ringkasan Tugas & Tanggung Jawab</label>
+                <textarea id="ringkasanTugas" rows="3" required></textarea>
+            </div>
+            
+            <div class="grid-3">
+                <div class="input-group"><label>Umur</label><input type="text" id="umur"></div>
+                <div class="input-group"><label>Pendidikan</label><input type="text" id="pendidikan"></div>
+                <div class="input-group"><label>Pengalaman</label><input type="text" id="pengalaman"></div>
+                <div class="input-group"><label>Bahasa</label><input type="text" id="bahasa"></div>
+                <div class="input-group" style="grid-column: span 2;"><label>Kompetensi Utama</label><input type="text" id="kompetensi"></div>
+            </div>
+            <div class="input-group">
+                <label>Persyaratan Khusus (Jenis Kelamin, dsb)</label>
+                <input type="text" id="persyaratanKhusus">
+            </div>
+
+            <div class="section-title">Rekomendasi</div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Terdapat Rekomendasi?</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="adaRekomendasi" value="Ya"> Ya</label>
+                        <label><input type="radio" name="adaRekomendasi" value="Tidak" checked> Tidak</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Rekomendasi Kandidat (Internal / Eksternal)</label>
+                    <input type="text" id="rekomendasiKandidat">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Justifikasi / Catatan Rekomendasi</label>
+                <textarea id="justifikasi" rows="2"></textarea>
+            </div>
+
+            <div class="section-title">Konfirmasi dari HRD</div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Catatan Konfirmasi</label>
+                    <input type="text" id="konfirmasiHrd">
+                </div>
+                <div class="input-group">
+                    <label>Target pemenuhan paling lambat tanggal</label>
+                    <input type="date" id="targetPemenuhan">
+                </div>
+            </div>
+
+            <!-- Area Tanda Tangan: Teks dihilangkan agar di HTML kosong -->
+            <div class="signature-container">
+                <div class="signature-box">
+                    <h4>Diajukan Oleh,</h4>
+                    <div id="qrDiajukan" class="qr-placeholder"></div>
+                    <div class="role-title">Manager Departemen</div>
+                    <div id="lbl-departemen" style="font-size:12px; color: var(--text-muted); margin-top:5px; background:transparent;">-</div>
+                </div>
+                <div class="signature-box">
+                    <h4>Disetujui Oleh,</h4>
+                    <div id="qrDisetujui" class="qr-placeholder"></div>
+                    <div class="role-title">Plant GM / Direktur</div>
+                </div>
+                <div class="signature-box">
+                    <h4>Diterima Oleh,</h4>
+                    <div id="qrDiterima" class="qr-placeholder"></div>
+                    <div class="role-title">HR Department</div>
+                </div>
+            </div>
+
+            <!-- Panel Mode Cetak Ulang -->
+            <div id="reprint-panel" class="reprint-panel no-print">
+                <label style="color: var(--text-main); font-size: 15px;">Pilih ID Permintaan Tersimpan (Departemen <span id="lbl-reprint-dept"></span>)</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <select id="reprint-id-select" style="flex: 2;">
+                        <option value="">-- Sedang Memuat Data... --</option>
+                    </select>
+                    <input type="text" id="reprint-id-manual" placeholder="Atau ketik ID manual" style="flex: 1;">
+                    <button type="button" class="btn-primary" style="padding: 10px 20px;" onclick="applyReprint()">Tarik Data & Cetak</button>
+                </div>
+            </div>
+
+            <div class="action-buttons no-print">
+                <button type="button" class="btn-secondary" onclick="executePrint('Cetak')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Cetak (Print)
+                </button>
+                <button type="button" class="btn-secondary" onclick="toggleReprintPanel()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Mode Cetak Ulang
+                </button>
+                <button type="button" class="btn-primary" onclick="submitData()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    Kirim Form & Simpan
+                </button>
+            </div>
+
+        </form>
+        
+        <div class="footer-credit">
+            <div class="app-dev">Lisensi to PT Murinda Sentra Baja | Develop by Aspuro Amarulloh Khoiri</div>
+            <div class="print-status" id="print-status-info"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxyWm_dRI_dsYCn-IvWqHueJ6E7G3YaGpBAM2QTcUN9ej2YKLO0dbD7xdhFaSl3VwxyMA/exec"; 
+
+        const credentials = {
+            "Engineering": "11111",
+            "Production": "11112",
+            "Quality Control": "11115",
+            "Maintenance & Equipment": "11116",
+            "Human Resource": "11117",
+            "General Affairs": "11118"
+        };
+
+        let currentDept = "";
+        let idPermintaanGlobal = "";
+
+        function authenticate() {
+            const dept = document.getElementById("login-dept").value;
+            const pass = document.getElementById("login-pass").value;
+
+            if (credentials[dept] && credentials[dept] === pass) {
+                currentDept = dept;
+                document.getElementById("login-panel").style.display = "none";
+                document.getElementById("app-container").style.display = "block";
+                document.getElementById("lbl-departemen").innerText = "Dept. " + dept;
+                
+                resetSignatures();
+                generateIdentifiers();
+            } else {
+                alert("Otorisasi Gagal! Periksa kembali Username dan Kata Sandi.");
+            }
+        }
+
+        function generateIdentifiers() {
+            const dateStr = new Date().toISOString().slice(0,10).replace(/-/g,"");
+            const randomStr = Math.floor(1000 + Math.random() * 9000);
+            idPermintaanGlobal = `REQ-${dateStr}-${randomStr}`;
+            updateBarcodeUI(idPermintaanGlobal);
+        }
+
+        function updateBarcodeUI(idValue) {
+            JsBarcode("#barcode", idValue, {
+                format: "CODE128", width: 1.5, height: 40, displayValue: true,
+                fontSize: 12, background: "transparent", lineColor: "#2c3e50"
+            });
+        }
+
+        function resetSignatures() {
+            document.getElementById("qrDiajukan").innerHTML = "";
+            document.getElementById("qrDisetujui").innerHTML = "";
+            document.getElementById("qrDiterima").innerHTML = "";
+        }
+
+        function toggleReprintPanel() {
+            const panel = document.getElementById("reprint-panel");
+            if(panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                document.getElementById("lbl-reprint-dept").innerText = currentDept;
+                fetchReprintIds(currentDept);
+            } else {
+                panel.style.display = "none";
+                document.getElementById("rekrutmenForm").reset();
+                resetSignatures();
+                updateBarcodeUI(idPermintaanGlobal);
+            }
+        }
+
+        function fetchReprintIds(dept) {
+            const selectEl = document.getElementById("reprint-id-select");
+            selectEl.innerHTML = '<option value="">-- Sedang Memuat Data... --</option>';
+            
+            fetch(`${GAS_URL}?dept=${encodeURIComponent(dept)}`)
+                .then(response => response.json())
+                .then(result => {
+                    if(result.status === "success" && result.data.length > 0) {
+                        selectEl.innerHTML = '<option value="">-- Pilih ID Tersimpan --</option>';
+                        result.data.forEach(id => {
+                            let opt = document.createElement('option');
+                            opt.value = id; opt.textContent = id; selectEl.appendChild(opt);
+                        });
+                    } else {
+                        selectEl.innerHTML = '<option value="">-- Belum ada data tersimpan --</option>';
+                    }
+                }).catch(err => {
+                    selectEl.innerHTML = '<option value="">-- Gagal koneksi, gunakan manual --</option>';
+                });
+        }
+
+        // --- Logika Menarik Full Data untuk Reprint (Poin 3) ---
+        function applyReprint() {
+            let selectedId = document.getElementById("reprint-id-select").value;
+            let manualId = document.getElementById("reprint-id-manual").value;
+            let finalId = manualId || selectedId;
+            
+            if(!finalId) return alert("Pilih atau ketik ID Permintaan terlebih dahulu!");
+            
+            document.getElementById("loadingOverlay").style.display = "flex";
+            
+            fetch(`${GAS_URL}?id=${encodeURIComponent(finalId)}`)
+                .then(res => res.json())
+                .then(result => {
+                    document.getElementById("loadingOverlay").style.display = "none";
+                    if(result.status === "success" && result.data) {
+                        distributeDataToForm(result.data);
+                        updateBarcodeUI(finalId);
+                        
+                        // Set timeout sedikit agar DOM selesai merender text form dan QR code sebelum cetak
+                        setTimeout(() => executePrint('Reprint'), 500); 
+                    } else {
+                        alert("Data untuk ID tersebut tidak ditemukan.");
+                    }
+                }).catch(err => {
+                    document.getElementById("loadingOverlay").style.display = "none";
+                    alert("Gagal mengambil data dari server.");
+                });
+        }
+
+        function distributeDataToForm(row) {
+            // Mapping Kolom SpreadSheet ke Form [A=0, B=1, dst]
+            document.getElementById("tanggalPengajuan").value = formatISODate(row[2]);
+            document.getElementById("golongan").value = row[3] || "";
+            document.getElementById("targetBergabung").value = formatISODate(row[4]);
+            document.getElementById("jumlah").value = row[5] || "";
+            
+            // Radio Inventaris (Kolom G - Index 6)
+            let inv = row[6] || "";
+            if(inv.includes("Mobil")) {
+                document.querySelector('input[name="fasilitas"][value="Mobil"]').checked = true;
+                let m = inv.match(/\((\d+)\s*cc\)/); if(m) document.getElementById("mobilCc").value = m[1];
+            } else if (inv.includes("Motor")) {
+                document.querySelector('input[name="fasilitas"][value="Motor"]').checked = true;
+                let m = inv.match(/\((\d+)\s*cc\)/); if(m) document.getElementById("motorCc").value = m[1];
+            } else {
+                document.querySelector('input[name="fasilitas"][value="Tidak Ada"]').checked = true;
+            }
+
+            // Status Kerja (Kolom H - Index 7)
+            let statusRadios = document.querySelectorAll('input[name="statusKerja"]');
+            statusRadios.forEach(r => { if(r.value === row[7]) r.checked = true; });
+
+            document.getElementById("namaDiganti").value = row[8] || "";
+            
+            // Penempatan (Kolom J - Index 9)
+            let tmptRadios = document.querySelectorAll('input[name="penempatan"]');
+            tmptRadios.forEach(r => { if(r.value === row[9]) r.checked = true; });
+
+            document.getElementById("ringkasanTugas").value = row[10] || "";
+            document.getElementById("umur").value = row[11] || "";
+            document.getElementById("pendidikan").value = row[12] || "";
+            document.getElementById("pengalaman").value = row[13] || "";
+            document.getElementById("bahasa").value = row[14] || "";
+            document.getElementById("kompetensi").value = row[15] || "";
+            document.getElementById("persyaratanKhusus").value = row[16] || "";
+            document.getElementById("rekomendasiKandidat").value = row[17] || "";
+            
+            // Rekomendasi Radio berdasar isi (Kolom R - Index 17)
+            document.querySelector(`input[name="adaRekomendasi"][value="${row[17] ? 'Ya' : 'Tidak'}"]`).checked = true;
+
+            document.getElementById("justifikasi").value = row[18] || "";
+            document.getElementById("konfirmasiHrd").value = row[19] || "";
+            document.getElementById("targetPemenuhan").value = formatISODate(row[20]);
+
+            // Pembuatan QR Otomatis jika ada isinya di database (Kolom V, W, X) (Poin 1)
+            resetSignatures(); 
+            if(row[21] && row[21] !== "") createQR("qrDiajukan", row[21]);
+            if(row[22] && row[22] !== "") createQR("qrDisetujui", row[22]);
+            if(row[23] && row[23] !== "") createQR("qrDiterima", row[23]);
+        }
+
+        function formatISODate(dateStr) {
+            if(!dateStr) return "";
+            try { return new Date(dateStr).toISOString().split('T')[0]; } 
+            catch(e) { return ""; }
+        }
+
+        function executePrint(mode) {
+            const dateNow = new Date();
+            const dateStr = dateNow.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            const timeStr = dateNow.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            document.getElementById("print-status-info").innerText = 
+                `Dokumen ${mode === 'Reprint' ? 'Dicetak Ulang' : 'Dicetak'} Pada: ${dateStr} - ${timeStr}`;
+            
+            window.print();
+        }
+
+        function createQR(elementId, text) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = ""; 
+            new QRCode(el, {
+                text: text, width: 110, height: 110, colorDark : "#1a252f",
+                colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.L
+            });
+        }
+
+        function submitData() {
+            if(!document.getElementById("tanggalPengajuan").value) return alert("Tanggal Pengajuan Wajib Diisi!");
+
+            document.getElementById("loadingOverlay").style.display = "flex";
+
+            let valFasilitas = document.querySelector('input[name="fasilitas"]:checked').value;
+            if(valFasilitas === "Mobil") valFasilitas += " (" + document.getElementById("mobilCc").value + " cc)";
+            if(valFasilitas === "Motor") valFasilitas += " (" + document.getElementById("motorCc").value + " cc)";
+            
+            let valStatus = document.querySelector('input[name="statusKerja"]:checked')?.value || "";
+            let valPenempatan = document.querySelector('input[name="penempatan"]:checked')?.value || "";
+
+            // Link dikirim kosong dulu, untuk diisi Vlookup di Spreadsheet (Poin 1)
+            const payload = {
+                idPermintaan: idPermintaanGlobal,
+                departemen: currentDept,
+                tanggalPengajuan: document.getElementById("tanggalPengajuan").value,
+                golongan: document.getElementById("golongan").value,
+                targetBergabung: document.getElementById("targetBergabung").value,
+                jumlah: document.getElementById("jumlah").value,
+                inventaris: valFasilitas,
+                statusKepegawaian: valStatus,
+                namaDiganti: document.getElementById("namaDiganti").value,
+                penempatan: valPenempatan,
+                ringkasanTugas: document.getElementById("ringkasanTugas").value,
+                umur: document.getElementById("umur").value,
+                pendidikan: document.getElementById("pendidikan").value,
+                pengalaman: document.getElementById("pengalaman").value,
+                bahasa: document.getElementById("bahasa").value,
+                kompetensi: document.getElementById("kompetensi").value,
+                persyaratanKhusus: document.getElementById("persyaratanKhusus").value,
+                rekomendasiKandidat: document.getElementById("rekomendasiKandidat").value,
+                justifikasi: document.getElementById("justifikasi").value,
+                konfirmasiHrd: document.getElementById("konfirmasiHrd").value,
+                targetPemenuhan: document.getElementById("targetPemenuhan").value,
+                linkDiajukan: ``, 
+                linkDisetujui: ``,
+                linkDiterima: ``
+            };
+
+            fetch(GAS_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                document.getElementById("loadingOverlay").style.display = "none";
+                alert("Data form berhasil dikirim! Memulai proses cetak...");
+                
+                // Print otomatis saat form MASIH terisi data dan tidak blank (Poin 2)
+                executePrint('Cetak');
+                
+                // Delay reset form memberi waktu jendela print terbuka 
+                setTimeout(() => {
+                    document.getElementById("rekrutmenForm").reset();
+                    resetSignatures();
+                    generateIdentifiers(); 
+                    document.getElementById("print-status-info").innerText = ""; 
+                    document.getElementById("reprint-panel").style.display = "none"; 
+                }, 1000);
+            })
+            .catch(error => {
+                document.getElementById("loadingOverlay").style.display = "none";
+                alert("Terjadi kesalahan sistem. Mohon hubungi administrator.");
+            });
+        }
+    </script>
+</body>
+</html>
